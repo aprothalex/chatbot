@@ -32,7 +32,7 @@ async def chat(d:Chat):
  msgs=[{"role":m["role"],"content":m["content"][:6000]} for m in d.messages[-12:] if m.get("role") in ("user","assistant") and isinstance(m.get("content"),str)]
  if not msgs or msgs[-1]["role"]!="user": raise HTTPException(400,"Send a user message.")
  try:
-  x=OpenAI(api_key=key).responses.create(model=os.getenv("OPENAI_MODEL","gpt-6.1-terra"),instructions=SYSTEM+(" Focus on science and engineering." if d.mode=="science" else ""),input=msgs,max_output_tokens=900)
+  x=OpenAI(api_key=key).responses.create(model=os.getenv("OPENAI_MODEL","gpt-6-luna"),instructions=SYSTEM+(" Focus on science and engineering." if d.mode=="science" else ""),input=msgs,max_output_tokens=900)
   return {"reply":x.output_text}
  except Exception: raise HTTPException(502,"AI request failed. Check server API settings.")
 @app.post("/api/math")
