@@ -10,6 +10,6 @@ services:
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
-        value: gpt-6-luna
+        value: gpt-4.1-mini
       - key: OPENAI_IMAGE_MODEL
-        value: gpt-image-2.6-sunburst
+        value: gpt-image-2.5-flare
