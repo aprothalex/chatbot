@@ -49,7 +49,7 @@ async def image(d:Image):
  key=os.getenv("OPENAI_API_KEY")
  if not key: raise HTTPException(503,"Configure OPENAI_API_KEY in the hosting dashboard.")
  try:
-  out=OpenAI(api_key=key).images.generate(model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-2.6-flare"),prompt=d.prompt,size=d.size)
+  out=OpenAI(api_key=key).images.generate(model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-1"),prompt=d.prompt,size=d.size)
   return {"image":"data:image/png;base64,"+out.data[0].b64_json}
  except Exception: raise HTTPException(502,"Image generation failed. Check image model access and API billing.")
 @app.post("/api/video")
