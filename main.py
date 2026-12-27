@@ -32,7 +32,7 @@ async def chat(d:Chat):
  msgs=[{"role":m["role"],"content":m["content"][:6000]} for m in d.messages[-12:] if m.get("role") in ("user","assistant") and isinstance(m.get("content"),str)]
  if not msgs or msgs[-1]["role"]!="user": raise HTTPException(400,"Send a user message.")
  try:
-  x=OpenAI(api_key=key).responses.create(model=os.getenv("OPENAI_MODEL","gpt-6-luna"),instructions=SYSTEM+(" Focus on science and engineering." if d.mode=="science" else ""),input=msgs,max_output_tokens=900)
+  x=OpenAI(api_key=key).responses.create(model=os.getenv("OPENAI_MODEL","gpt-6.1-terra"),instructions=SYSTEM+(" Focus on science and engineering." if d.mode=="science" else ""),input=msgs,max_output_tokens=900)
   return {"reply":x.output_text}
  except Exception: raise HTTPException(502,"AI request failed. Check server API settings.")
 @app.post("/api/math")
@@ -49,7 +49,7 @@ async def image(d:Image):
  key=os.getenv("OPENAI_API_KEY")
  if not key: raise HTTPException(503,"Configure OPENAI_API_KEY in the hosting dashboard.")
  try:
-  out=OpenAI(api_key=key).images.generate(model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-2.6-sunburst"),prompt=d.prompt,size=d.size)
+  out=OpenAI(api_key=key).images.generate(model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-2.6-flare"),prompt=d.prompt,size=d.size)
   return {"image":"data:image/png;base64,"+out.data[0].b64_json}
  except Exception: raise HTTPException(502,"Image generation failed. Check image model access and API billing.")
 @app.post("/api/video")
