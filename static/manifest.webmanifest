@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "ALEXi AI",
+  "short_name": "ALEXi",
+  "description": "AI workspace for science and mathematics.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "background_color": "#070b09",
+  "theme_color": "#07110d",
+  "icons": [
+    {"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
