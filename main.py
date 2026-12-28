@@ -4,7 +4,8 @@ import sympy as sp
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from openai import OpenAI
+from google import genai
+from google.genai import types
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="ALEXi AI", version="2.1")
@@ -47,9 +48,9 @@ async def health():
 
 @app.post("/api/chat")
 async def chat(data: Chat):
-    key = os.getenv("OPENAI_API_KEY")
+    key = os.getenv("GEMINI_API_KEY")
     if not key:
-        raise HTTPException(503, "Add OPENAI_API_KEY in the hosting dashboard.")
+        raise HTTPException(503, "Add GEMINI_API_KEY in the hosting dashboard.")
     messages = []
     for item in data.messages[-6:]:
         role, content = item.get("role"), item.get("content")
@@ -57,16 +58,25 @@ async def chat(data: Chat):
             messages.append({"role": role, "content": content[:3000]})
     if not messages or messages[-1]["role"] != "user":
         raise HTTPException(400, "Send a user message.")
+    contents = [
+        {
+            "role": "user" if item["role"] == "user" else "model",
+            "parts": [{"text": item["content"]}],
+        }
+        for item in messages
+    ]
     try:
-        result = OpenAI(api_key=key).responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
-            instructions=SYSTEM + (" Prioritize physics, mathematics and engineering." if data.mode == "science" else ""),
-            input=messages,
-            max_output_tokens=650,
+        result = genai.Client(api_key=key).models.generate_content(
+            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM + (" Prioritize physics, mathematics and engineering." if data.mode == "science" else ""),
+                max_output_tokens=650,
+            ),
         )
-        return {"reply": result.output_text}
+        return {"reply": result.text or "No response returned."}
     except Exception:
-        raise HTTPException(502, "AI request failed. Check API key, model access and billing.")
+        raise HTTPException(502, "Gemini request failed. Check API key, model availability and free-tier quota.")
 
 _ALLOWED_AST = (
     ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Name,
@@ -115,20 +125,7 @@ async def math(data: MathRequest):
 
 @app.post("/api/image")
 async def image(data: ImageRequest):
-    key = os.getenv("OPENAI_API_KEY")
-    if not key:
-        raise HTTPException(503, "Add OPENAI_API_KEY in the hosting dashboard.")
-    if data.size not in {"1024x1024", "1536x1024", "1024x1536"}:
-        raise HTTPException(400, "Unsupported image dimensions.")
-    try:
-        result = OpenAI(api_key=key).images.generate(
-            model=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare"),
-            prompt=data.prompt,
-            size=data.size,
-        )
-        return {"image": "data:image/png;base64," + result.data[0].b64_json}
-    except Exception:
-        raise HTTPException(502, "Image generation failed. Check model access, organization verification and API billing.")
+    raise HTTPException(503, "Image generation is not configured in this Gemini text-chat version.")
 
 @app.post("/api/video")
 async def video():
