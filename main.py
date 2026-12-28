@@ -69,7 +69,8 @@ async def chat(data: Chat):
         for item in messages
     ]
     try:
-        result = genai.Client(api_key=key).models.generate_content(
+        client = genai.Client(api_key=key)
+        result = client.models.generate_content(
             model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             contents=contents,
             config=types.GenerateContentConfig(
