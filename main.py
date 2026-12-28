@@ -71,7 +71,7 @@ async def chat(data: Chat):
     try:
         client = genai.Client(api_key=key)
         result = client.models.generate_content(
-            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM + (" Prioritize physics, mathematics and engineering." if data.mode == "science" else ""),
