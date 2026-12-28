@@ -1,4 +1,5 @@
 import ast
+import logging
 import os
 import sympy as sp
 from fastapi import FastAPI, HTTPException
@@ -7,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="ALEXi AI", version="2.1")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -76,7 +79,8 @@ async def chat(data: Chat):
         )
         return {"reply": result.text or "No response returned."}
     except Exception:
-        raise HTTPException(502, "Gemini request failed. Check API key, model availability and free-tier quota.")
+        logger.exception("Gemini API request failed")
+        raise HTTPException(502, "Gemini request failed. Check Render Logs.")
 
 _ALLOWED_AST = (
     ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Name,
