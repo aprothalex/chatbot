@@ -59,7 +59,7 @@ async def chat(data: Chat):
         raise HTTPException(400, "Send a user message.")
     try:
         result = OpenAI(api_key=key).responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+            model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
             instructions=SYSTEM + (" Prioritize physics, mathematics and engineering." if data.mode == "science" else ""),
             input=messages,
             max_output_tokens=650,
@@ -122,7 +122,7 @@ async def image(data: ImageRequest):
         raise HTTPException(400, "Unsupported image dimensions.")
     try:
         result = OpenAI(api_key=key).images.generate(
-            model=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.5-flare"),
+            model=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare"),
             prompt=data.prompt,
             size=data.size,
         )
